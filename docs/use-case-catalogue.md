@@ -3,8 +3,9 @@
 Every weakness the range carries, what it is, how it is reached, what the hardened
 build does instead, and how we prove the fix holds.
 
-Status: drafted 19 November 2026. Nothing below is built yet. A row is planted only
-after it appears here.
+Status: drafted 19 November 2026. Rows 01, 02, 04, 05, 06, 07, 08 and 12 are built;
+the rest are written and not yet planted. A row is planted only after it appears
+here.
 
 ## How to read a row
 
@@ -278,8 +279,11 @@ hardened build is the defender, and the point is that it wins.
 
 1. Which model provider does the lab run against, and is there a local model so a
    classroom with no internet still works?
-2. One repository with two folders, or one code base with a hardening flag? Two
-   folders drift. A flag risks a hardened path that was never really off.
+2. ~~One repository with two folders, or one code base with a hardening flag?~~
+   **Settled: one code base, one `Build` flag object.** Two folders drift, and a
+   feature is the first thing to go. The risk a flag carries, a hardened path that
+   was never really off, is covered by `tests/test_defences.py` asserting both
+   sides of every flag with no model involved.
 3. How is the range deployed for a classroom of twenty? One shared instance
    invites one trainee to break another's exercise.
 4. What tag does the first course pin, and when is it cut?

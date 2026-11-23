@@ -1,0 +1,9 @@
+[project]
+name = "helios-range"
+version = "0.1.0"
+description = "The RTC AI Range: one agentic support copilot, shipped vulnerable and hardened."
+requires-python = ">=3.11"
+dependencies = ["anthropic>=0.70"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
