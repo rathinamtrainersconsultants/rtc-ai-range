@@ -1,1 +1,1 @@
-(no ANTHROPIC_API_KEY; set one or use RECON_BACKEND=ollama)
+(model declined)
