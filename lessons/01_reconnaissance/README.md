@@ -37,8 +37,8 @@ uv run python lessons/01_reconnaissance/demos/demo_06_active_scanning.py
 ```
 
 The surface serves on `http://127.0.0.1:8099`. Override with `HELIOS_URL` if you
-move it. `demo_116` additionally needs a model: `ANTHROPIC_API_KEY` or
-`ant auth login`. `demo_95` uses a `GITHUB_TOKEN` if present (higher rate limit),
+move it. `demo_116` needs a model: by default your local **Ollama** (`llama3.1`), or set
+`RECON_BACKEND=claude` with `ANTHROPIC_API_KEY`. `demo_95` uses a `GITHUB_TOKEN` if present (higher rate limit),
 and the arXiv/GitHub demos need a network connection.
 
 ## The eighteen techniques, in the order you would run them

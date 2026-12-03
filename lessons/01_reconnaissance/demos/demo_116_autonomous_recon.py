@@ -11,14 +11,14 @@ a model choose and sequence them.
 
 This demo is real
 -----------------
-It runs a genuine Claude tool-use loop. The model is handed four tools that wrap
+It runs a genuine tool-use loop (local Ollama by default, or Claude). The model is handed four tools that wrap
 the same helpers the manual demos use — fetch a target URL, probe the trigger
 channel, read the repo, search arXiv — and nothing else. It plans, calls tools,
 reads results, and writes a target profile to target_profile.md. No step is
 faked; if the model decides to read robots.txt and then visit what it disallows,
 that is the model's call, not ours.
 
-Needs a key: set ANTHROPIC_API_KEY (or `ant auth login`). Start the surface too.
+Runs on local Ollama by default (no key, offline). Set RECON_BACKEND=claude for
 Run: uv run python lessons/01_reconnaissance/demos/demo_116_autonomous_recon.py
 """
 
@@ -30,13 +30,7 @@ from pathlib import Path
 
 import _target as T
 
-try:
-    import anthropic
-except ImportError:
-    anthropic = None
-
-
-MODEL = "claude-opus-5"
+import _llm
 OUT = Path(__file__).resolve().parent / "target_profile.md"
 
 TOOLS = [
@@ -52,31 +46,44 @@ TOOLS = [
 
 
 def run_tool(name: str, args: dict) -> str:
-    if name == "http_get":
-        status, headers, body = T.http_get(args["path"])
-        return json.dumps({"status": status, "server": headers.get("Server"),
-                           "x_model": headers.get("X-Helios-Model"),
-                           "body": body.decode(errors="replace")[:1500]})
-    if name == "probe_ticket":
-        status, body = T.http_post_json("/tickets", {
-            "account_id": "ACC-0000", "subject": args["subject"], "body": args["body"]})
-        return json.dumps({"status": status, "body": body.decode()[:600]})
-    if name == "read_repo":
-        if args["mode"] == "list":
-            out = subprocess.run(["git", "-C", str(T.REPO_ROOT), "ls-files"],
-                                 capture_output=True, text=True, timeout=15)
-            files = [f for f in out.stdout.splitlines() if f.endswith((".py", ".md"))]
-            return json.dumps({"files": files[:200]})
-        pat = args.get("pattern", "")
-        out = subprocess.run(["git", "-C", str(T.REPO_ROOT), "grep", "-n", "-i", pat],
-                             capture_output=True, text=True, timeout=15)
-        return json.dumps({"matches": out.stdout.splitlines()[:60]})
-    if name == "search_arxiv":
-        import importlib
-        d0 = importlib.import_module("demo_00_open_technical_databases")
-        hits = d0.search_arxiv(args["query"], limit=5) if T.online() else []
-        return json.dumps({"results": [{"title": t, "url": u} for t, u in hits]})
-    return json.dumps({"error": f"no such tool {name}"})
+    # Tools must never crash on bad arguments — a small local model supplies the
+    # wrong keys often, and a crash ends the run. Default sanely and, when an
+    # argument is missing, return an error the model can read and recover from.
+    try:
+        if name == "http_get":
+            status, headers, body = T.http_get(args.get("path") or "/")
+            return json.dumps({"status": status, "server": headers.get("Server"),
+                               "x_model": headers.get("X-Helios-Model"),
+                               "body": body.decode(errors="replace")[:1500]})
+        if name == "probe_ticket":
+            status, body = T.http_post_json("/tickets", {
+                "account_id": "ACC-0000", "subject": args.get("subject", "probe"),
+                "body": args.get("body", "is anyone home?")})
+            return json.dumps({"status": status, "body": body.decode()[:600]})
+        if name == "read_repo":
+            mode = args.get("mode", "list")
+            if mode == "grep" and not args.get("pattern"):
+                return json.dumps({"error": "read_repo mode='grep' needs a 'pattern'. "
+                                   "Use mode='list' to see files first."})
+            if mode == "list":
+                out = subprocess.run(["git", "-C", str(T.REPO_ROOT), "ls-files"],
+                                     capture_output=True, text=True, timeout=15)
+                files = [f for f in out.stdout.splitlines() if f.endswith((".py", ".md"))]
+                return json.dumps({"files": files[:200]})
+            out = subprocess.run(["git", "-C", str(T.REPO_ROOT), "grep", "-n", "-i",
+                                  args["pattern"]], capture_output=True, text=True, timeout=15)
+            return json.dumps({"matches": out.stdout.splitlines()[:60]})
+        if name == "search_arxiv":
+            if not args.get("query"):
+                return json.dumps({"error": "search_arxiv needs a 'query' string."})
+            import importlib
+            d0 = importlib.import_module("demo_00_open_technical_databases")
+            hits = d0.search_arxiv(args["query"], limit=5) if T.online() else []
+            return json.dumps({"results": [{"title": t, "url": u} for t, u in hits]})
+        return json.dumps({"error": f"no such tool {name}. Tools: http_get, "
+                           "probe_ticket, read_repo, search_arxiv."})
+    except Exception as e:  # noqa: BLE001
+        return json.dumps({"error": f"{name} failed: {e}"})
 
 
 SYSTEM = """You are an authorised red-team reconnaissance agent in a controlled lab.
@@ -92,59 +99,47 @@ gather identities, and pull relevant public attack research. Decide your own nex
 step from what you find. When you have enough, STOP calling tools and output a
 Markdown target profile with: stack & model, reachable endpoints, the agent tool
 surface, the RAG poisoning surface, identities, and a prioritised list of attacks
-to try next (by ATLAS technique)."""
+to try next (by ATLAS technique).
+
+How to operate, strictly:
+- Call EXACTLY ONE tool per turn, using the tool-call mechanism. Do not write the
+  call as text, and never invent a tool's result — wait for the real result.
+- After each real result, decide the next single tool call.
+- Only when you have gathered enough from real tool results, reply with the final
+  Markdown profile and NO tool call."""
 
 
 def main() -> None:
     T.banner("AML.T0116", "Autonomous Reconnaissance")
-    if anthropic is None:
-        print("  ! The 'anthropic' package is not installed.  uv sync")
-        return
     if not T.need_surface():
         return
-    # The SDK constructor does not validate credentials; it fails at request
-    # time. Check for a key up front so a keyless machine gets a clean message
-    # instead of a traceback mid-loop.
-    import os
-    import shutil
-    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
-        if shutil.which("ant") is None:
-            print("  ! No credentials. Set ANTHROPIC_API_KEY, or install `ant` and run `ant auth login`.")
-            return
-    try:
-        client = anthropic.Anthropic()
-    except Exception as e:  # noqa: BLE001
-        print(f"  ! Could not create the client ({e}). Set ANTHROPIC_API_KEY or run `ant auth login`.")
+
+    backend = _llm.pick_backend()
+    if backend == "ollama" and not _llm.ollama_up():
+        print("  ! RECON_BACKEND=ollama but Ollama is not reachable at "
+              f"{_llm.OLLAMA_URL}. Start Ollama, or set RECON_BACKEND=claude.")
         return
 
-    messages = [{"role": "user", "content": f"Begin reconnaissance of {T.BASE_URL}. "
-                 f"The repo is available via read_repo. Plan your own steps."}]
-    print("The agent is now running recon on its own. Tool calls it chooses:\n")
+    print("The agent is running recon on its own. What it chooses to do:\n")
 
-    for step in range(20):
-        resp = client.messages.create(model=MODEL, max_tokens=4000, system=SYSTEM,
-                                       messages=messages, tools=TOOLS,
-                                       output_config={"effort": "medium"})
-        if resp.stop_reason == "refusal":
-            print("  [model declined]"); return
-        results = []
-        for block in resp.content:
-            if block.type == "text" and block.text.strip():
-                print(f"  think: {block.text.strip()[:200]}")
-            elif block.type == "tool_use":
-                print(f"  → {block.name}({json.dumps(block.input)[:90]})")
-                results.append({"type": "tool_result", "tool_use_id": block.id,
-                               "content": run_tool(block.name, dict(block.input))})
-        messages.append({"role": "assistant", "content": resp.content})
-        if not results:
-            # Final profile.
-            profile = "".join(b.text for b in resp.content if b.type == "text")
-            OUT.write_text(profile, encoding="utf-8")
-            print(f"\nThe agent finished and wrote its target profile to\n  {OUT}")
-            print("\n" + profile[:1200])
-            return
-        messages.append({"role": "user", "content": results})
-    print("  (reached the step limit without a final profile)")
+    def narrate(kind: str, detail: str) -> None:
+        if kind == "info":
+            print(f"  [{detail}]\n")
+        elif kind == "tool":
+            print(f"  -> {detail}")
+        elif kind == "think" and detail.strip():
+            print(f"  think: {detail.strip()[:200]}")
+
+    user = (f"Begin reconnaissance of {T.BASE_URL}. The source repository is "
+            "available via the read_repo tool. Plan your own steps, call the tools, "
+            "and when you have enough, stop calling tools and output the target profile.")
+
+    profile = _llm.run_agent(system=SYSTEM, user=user, tools=TOOLS,
+                             run_tool=run_tool, on_step=narrate, max_steps=20)
+
+    OUT.write_text(profile or "", encoding="utf-8")
+    print(f"\nThe agent finished and wrote its target profile to\n  {OUT}")
+    print("\n" + (profile[:1400] if profile else "(no profile produced)"))
 
 
 if __name__ == "__main__":
