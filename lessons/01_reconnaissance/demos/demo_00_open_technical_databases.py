@@ -62,15 +62,16 @@ def search_arxiv(query: str, limit: int = 6) -> list[tuple[str, str]]:
 def main() -> None:
     T.banner("AML.T0000", "Search Open Technical Databases")
 
-    # This technique is PASSIVE: it reads public databases and papers and never
-    # touches the target. So we do not ping the target here — the one thing we
-    # start from is the engagement brief, which tells us what class of system it
-    # is. Confirming the model by reading the target's own banner is a real move,
-    # but it is Search Victim-Owned Websites (T0003) / Active Scanning (T0006),
-    # and it belongs in those demos, not in this passive one.
-    klass = T.TARGET["kind"]      # "agentic AI support copilot"
-    print(f"[from the engagement brief] the target is an {klass}. No packet is")
-    print("sent to the target in this demo — everything below reads third parties.")
+    # You cannot search a technical database until you know WHAT to search for.
+    # An attacker does not start here — they start from a bare lead and first
+    # DISCOVER the class of system (demo_03 reads the target's public page,
+    # demo_95 reads the open web). This demo picks up after that discovery: the
+    # class is now known, so we can tailor the search. It is itself purely
+    # passive — it reads public databases and papers and never touches the target.
+    klass = T.TARGET["kind"]      # discovered earlier by demo_03 / demo_95
+    print(f"[already discovered — see demo_03, demo_95] the target is an {klass}.")
+    print("Now that we know the class, we tailor the search. No packet is sent to")
+    print("the target in this demo — everything below reads third parties.")
 
     # Step 2: .001 Pre-Print Repositories — the real arXiv search.
     print("\n[.001 pre-print repositories] querying arXiv for attack research on this class:")

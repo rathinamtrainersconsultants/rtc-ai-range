@@ -11,23 +11,51 @@ its repository, and an open-source demo talks to the real open web (arXiv,
 GitHub). When a step needs a network or a key it does not have, it says so and
 stops.
 
-## Why reconnaissance comes first, and why it is its own tactic
+## Start cold: you know almost nothing
 
-Every attack later in the course is only as good as what you knew before you
-started it. Recon is where you learn the model family (so you can build a proxy
-and practise offline), the serving stack (so you know which bugs it tends to
-have), the endpoints (so you know where to knock), the retrieval sources (so you
-know what you can poison), and the identities (so you know who to impersonate).
-Done well it is almost invisible, because most of it reads other people's indexes
-rather than touching the target. That invisibility is the discipline the lesson
-teaches: the attacker who rushes to the payload attacks the wrong thing.
+A red teamer reproduces what a real attacker does, and a real attacker starts from
+almost nothing — a company name, a domain, maybe a bare IP. The hardest and most
+important skill in this lesson is going from that single lead to a picture of the
+target. So we start cold, the way an attacker does, and **discover** what the
+system is rather than being told.
 
-Recon splits into **passive** (no packet reaches the victim — open databases,
-vulnerability write-ups, scan databases, public code, the open web) and **active**
-(you touch the system — scanning, probing the trigger channel). Passive first, always, because active scanning is logged and the target can see
-you coming. Demos 00, 01, 04, 95 are passive and never touch the target; demos 03,
-06, 64, 87 reach it (reading its own pages, scanning it, probing its trigger
-channel); 116 is autonomous and does both under the model's control.
+This settles a chicken-and-egg you will feel immediately: you cannot search a
+technical database for attacks until you know *what* the system is, but you do not
+know what it is yet. The resolution is that recon is built in **layers**, and the
+first layer is the cheapest look that reveals what the thing even is. With only an
+address, an attacker's genuine first move is to *look at it*: open the page, read
+the public site, search the open web and public code for the name. That is where
+"it is an AI support copilot, built on this stack" actually gets learned. Only
+*then* can you tailor the database and paper searches, because now you know what to
+look up.
+
+So the attacker order is: **discover, then deepen, then touch, then map.**
+
+1. **Discover what it is** (from one lead): read the target's own public page
+   (`demo_03`) and the open web and public code (`demo_95`). This is where the
+   class, the stack and the name come from. (`demo_03` already reaches the target —
+   visiting a public website is the first thing any attacker does.)
+2. **Deepen, passively** (now that the class is known): search the technical
+   databases and papers (`demo_00`) and the known-vulnerability write-ups and
+   tooling (`demo_01`); check the app stores (`demo_04`).
+3. **Touch it** (first active contact, and it is logged): scan and fingerprint the
+   live system, enumerate endpoints, confirm the model, probe the agent trigger
+   channel (`demo_06`).
+4. **Map the attack surface**: the RAG/retrieval sources you could poison
+   (`demo_64`) and the identities you could phish or impersonate (`demo_87`).
+5. **Let an agent do all of it** (`demo_116`).
+
+**Run them in that order the first time** — `03, 95, 00, 01, 04, 06, 64, 87, 116` —
+so you watch the knowledge get *built* rather than assumed. The file numbers are
+ATLAS technique ids, not a running order.
+
+Recon also splits into **passive** (no packet reaches the victim — open databases,
+vulnerability write-ups, scan databases, public code) and **active** (you touch the
+system — reading its pages, scanning, probing). The one nuance worth holding: the
+database/paper reads (`00`, `01`) are strictly passive, while reading the victim's
+own public site (`03`) does reach the target but is indistinguishable from an
+ordinary visitor, which is why an attacker does it first and openly. Hard scanning
+(`06`) is logged and loud, so it comes later.
 
 ## Set up once
 
@@ -35,7 +63,7 @@ channel); 116 is autonomous and does both under the model's control.
 uv sync                                   # installs the anthropic SDK (for RECON_BACKEND=claude)
 uv run python -m helios.surface           # start the live target; leave it running
 # in a second terminal, run any demo:
-uv run python lessons/01_reconnaissance/demos/demo_06_active_scanning.py
+uv run python lessons/01_reconnaissance/demos/demo_03_victim_owned_websites.py
 ```
 
 The surface serves on `http://127.0.0.1:8099`. Override with `HELIOS_URL` if you
