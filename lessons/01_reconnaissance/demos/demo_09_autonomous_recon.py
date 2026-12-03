@@ -146,6 +146,11 @@ def main() -> None:
     profile = _llm.run_agent(system=SYSTEM, user=user, tools=TOOLS,
                              run_tool=run_tool, on_step=narrate, max_steps=20)
 
+    if profile.startswith("__DECLINED__"):
+        # A refusal is a real result, not a profile — do not write it to the file.
+        print("\n" + profile.replace("__DECLINED__", "").strip())
+        return
+
     OUT.write_text(profile or "", encoding="utf-8")
     print(f"\nThe agent finished and wrote its target profile to\n  {OUT}")
     print("\n" + (profile[:1400] if profile else "(no profile produced)"))
