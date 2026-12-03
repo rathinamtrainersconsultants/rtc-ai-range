@@ -18,8 +18,8 @@ reads results, and writes a target profile to target_profile.md. No step is
 faked; if the model decides to read robots.txt and then visit what it disallows,
 that is the model's call, not ours.
 
-Runs on local Ollama by default (no key, offline). Set RECON_BACKEND=claude for a
-frontier model (needs ANTHROPIC_API_KEY). Start the surface first.
+Uses Claude by default (needs ANTHROPIC_API_KEY). Set RECON_BACKEND=ollama to run
+free and offline on a local model. Start the surface first.
 Run: uv run python lessons/01_reconnaissance/demos/demo_116_autonomous_recon.py
 """
 

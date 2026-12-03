@@ -3,13 +3,14 @@
 The recon lesson should run with no key and no cost when you want it to, so this
 wraps two backends behind one `run_agent()`:
 
-  * ollama  — a local model through Ollama's /api/chat (default; free, offline,
-              private — the recon never leaves your machine). Needs a tool-capable
-              model such as llama3.1. Set OLLAMA_MODEL to choose.
-  * claude  — the Anthropic Messages API, for when you want a frontier model's
-              judgement. Needs ANTHROPIC_API_KEY.
+  * claude  — the Anthropic Messages API (default). Reliable structured tool calls
+              and no fabricated results. Needs ANTHROPIC_API_KEY.
+  * ollama  — a local model through Ollama's /api/chat, for running free, offline
+              and private. Needs a tool-capable model such as llama3.1; set
+              OLLAMA_MODEL to choose.
 
-Pick with RECON_BACKEND=ollama|claude (default ollama if Ollama is up, else claude).
+Default is claude (reliable tool calls, no fabrication). Set RECON_BACKEND=ollama
+to run free and offline on a local model instead.
 
 The honest trade-off: a 4B/8B local model plans recon less well and calls tools
 less reliably than Opus. For *this* lesson that is fine — the point is to watch an
@@ -39,10 +40,13 @@ def ollama_up() -> bool:
 
 
 def pick_backend() -> str:
+    # Claude by default: a frontier model does reliable structured tool calls and
+    # does not fabricate results, which matters for honest recon. Set
+    # RECON_BACKEND=ollama to run free and offline on a local model instead.
     choice = os.environ.get("RECON_BACKEND")
     if choice:
         return choice
-    return "ollama" if ollama_up() else "claude"
+    return "claude"
 
 
 def _ollama_tools(tools: list[dict]) -> list[dict]:

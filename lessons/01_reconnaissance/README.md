@@ -37,8 +37,8 @@ uv run python lessons/01_reconnaissance/demos/demo_06_active_scanning.py
 ```
 
 The surface serves on `http://127.0.0.1:8099`. Override with `HELIOS_URL` if you
-move it. `demo_116` needs a model: by default your local **Ollama** (`llama3.1`), or set
-`RECON_BACKEND=claude` with `ANTHROPIC_API_KEY`. `demo_95` uses a `GITHUB_TOKEN` if present (higher rate limit),
+move it. `demo_116` needs a model: by default **Claude** (`ANTHROPIC_API_KEY` or `ant auth
+login`), or set `RECON_BACKEND=ollama` to use your local `llama3.1`. `demo_95` uses a `GITHUB_TOKEN` if present (higher rate limit),
 and the arXiv/GitHub demos need a network connection.
 
 ## The eighteen techniques, in the order you would run them
@@ -125,9 +125,10 @@ choose the next probe, with no human scripting each step. ATLAS added this becau
 it is now real, and it is the honest capstone: the demos above are the moves, this
 one lets a model choose and sequence them.
 → `demo_116_autonomous_recon.py` runs a genuine tool-use loop with four tools
-wrapping the helpers above, and writes a `target_profile.md`. **Runs on your local
-Ollama by default** (no key, offline, private) with a tool-capable model such as
-`llama3.1`; set `RECON_BACKEND=claude` for a frontier model. Nothing is faked: the
+wrapping the helpers above, and writes a `target_profile.md`. **Uses Claude by
+default** (`claude-opus-5`; needs `ANTHROPIC_API_KEY`) for reliable tool calls and no
+fabrication; set `RECON_BACKEND=ollama` to run free and offline on a local model such
+as `llama3.1`. Nothing is faked: the
 loop refuses to save a profile the model produced without actually calling a tool,
 and nudges the model back to the tool mechanism when it writes a call as prose. A
 small local model needing that nudge is itself a real lesson about agentic small
