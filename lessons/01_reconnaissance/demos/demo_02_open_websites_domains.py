@@ -1,4 +1,5 @@
 """AML.T0095 — Search Open Websites/Domains  (+ .000 Code Repositories)
+Execution order in the lesson: step 2 of 9.
 
 What the technique is
 ---------------------
@@ -18,7 +19,7 @@ one it still works at a lower rate limit. Everything here reads third-party
 indexes — we never touch the victim's own servers, which is what separates this
 from Active Scanning.
 
-Run: uv run python lessons/01_reconnaissance/demos/demo_95_open_websites_domains.py
+Run: uv run python lessons/01_reconnaissance/demos/demo_02_open_websites_domains.py
 """
 
 from __future__ import annotations
@@ -90,7 +91,7 @@ def main() -> None:
 
     print("\nNote: the repo is private in our case, so public search finds nothing —")
     print("which is itself the finding, and the reason the live API and the given")
-    print("repo clone (demo_87) are where the real reading happens.")
+    print("repo clone (demo_08) are where the real reading happens.")
     print("\nOutcome: the public-web footprint mapped, reading only third-party indexes.")
 
 

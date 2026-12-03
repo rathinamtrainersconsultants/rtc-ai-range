@@ -1,4 +1,5 @@
 """AML.T0004 — Search Application Repositories
+Execution order in the lesson: step 5 of 9.
 
 What the technique is
 ---------------------
@@ -17,7 +18,7 @@ rules out a whole acquisition route and points at the code repository and the
 live API instead. The demo shows the app-store search an attacker would run, the
 empty result, and the pivot.
 
-Run: uv run python lessons/01_reconnaissance/demos/demo_04_application_repositories.py
+Run: uv run python lessons/01_reconnaissance/demos/demo_05_application_repositories.py
 """
 
 from __future__ import annotations
@@ -47,7 +48,7 @@ def main() -> None:
 
     print("\nPivot — where the shipped artifacts actually are:")
     print(f"  - live API:  {T.BASE_URL}  (see demo_06 Active Scanning)")
-    print(f"  - source:    {T.TARGET['repo_hint']}  (see demo_95 Code Repositories)")
+    print(f"  - source:    {T.TARGET['repo_hint']}  (see demo_02 Code Repositories)")
     print("\nOutcome: one acquisition route closed, two better ones named.")
 
 

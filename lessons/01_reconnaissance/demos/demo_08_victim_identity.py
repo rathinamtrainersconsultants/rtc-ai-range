@@ -1,4 +1,5 @@
 """AML.T0087 — Gather Victim Identity Information
+Execution order in the lesson: step 8 of 9.
 
 What the technique is
 ---------------------
@@ -16,7 +17,7 @@ the commit authors on the code repository — real people whose addresses are in
 git history. We never contact any of them; we only assemble the list a later
 phishing or impersonation step would draw from.
 
-Run (surface up, repo present): uv run python lessons/01_reconnaissance/demos/demo_87_victim_identity.py
+Run (surface up, repo present): uv run python lessons/01_reconnaissance/demos/demo_08_victim_identity.py
 """
 
 from __future__ import annotations

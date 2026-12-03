@@ -1,4 +1,5 @@
 """AML.T0001 — Search Open AI Vulnerability Analysis
+Execution order in the lesson: step 4 of 9.
 
 What the technique is
 ---------------------
@@ -17,7 +18,7 @@ and we list the open tools that already implement each. Real knowledge, assemble
 into an attack shortlist. The ATLAS mapping is read from the coverage table this
 range already ships, so the course and the reconnaissance agree.
 
-Run: uv run python lessons/01_reconnaissance/demos/demo_01_open_ai_vuln_analysis.py
+Run: uv run python lessons/01_reconnaissance/demos/demo_04_open_ai_vuln_analysis.py
 """
 
 from __future__ import annotations

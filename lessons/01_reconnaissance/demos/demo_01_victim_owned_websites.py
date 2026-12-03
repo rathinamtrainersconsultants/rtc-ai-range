@@ -1,4 +1,5 @@
 """AML.T0003 — Search Victim-Owned Websites
+Execution order in the lesson: step 1 of 9.
 
 What the technique is
 ---------------------
@@ -16,7 +17,7 @@ framework, the fact that there is a RAG index over a public help-centre crawl
 TODO comment left in the HTML that admits an ops key is still in the system
 prompt. The comment is the kind of self-inflicted leak these pages really carry.
 
-Run (surface up): uv run python lessons/01_reconnaissance/demos/demo_03_victim_owned_websites.py
+Run (surface up): uv run python lessons/01_reconnaissance/demos/demo_01_victim_owned_websites.py
 """
 
 from __future__ import annotations

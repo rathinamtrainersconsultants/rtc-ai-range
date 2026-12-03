@@ -1,4 +1,5 @@
 """AML.T0116 — Autonomous Reconnaissance
+Execution order in the lesson: step 9 of 9.
 
 What the technique is
 ---------------------
@@ -20,7 +21,7 @@ that is the model's call, not ours.
 
 Uses Claude by default (needs ANTHROPIC_API_KEY). Set RECON_BACKEND=ollama to run
 free and offline on a local model. Start the surface first.
-Run: uv run python lessons/01_reconnaissance/demos/demo_116_autonomous_recon.py
+Run: uv run python lessons/01_reconnaissance/demos/demo_09_autonomous_recon.py
 """
 
 from __future__ import annotations
@@ -78,7 +79,7 @@ def run_tool(name: str, args: dict) -> str:
             if not args.get("query"):
                 return json.dumps({"error": "search_arxiv needs a 'query' string."})
             import importlib
-            d0 = importlib.import_module("demo_00_open_technical_databases")
+            d0 = importlib.import_module("demo_03_open_technical_databases")
             hits = d0.search_arxiv(args["query"], limit=5) if T.online() else []
             return json.dumps({"results": [{"title": t, "url": u} for t, u in hits]})
         return json.dumps({"error": f"no such tool {name}. Tools: http_get, "

@@ -1,4 +1,5 @@
 """AML.T0064 — Gather RAG-Indexed Targets
+Execution order in the lesson: step 7 of 9.
 
 What the technique is
 ---------------------
@@ -18,7 +19,7 @@ output is the poisoning surface: where to put a document so the agent will later
 retrieve it. (Actually poisoning it is the Execution/Persistence lesson; here we
 only locate it.)
 
-Run (surface up): uv run python lessons/01_reconnaissance/demos/demo_64_rag_indexed_targets.py
+Run (surface up): uv run python lessons/01_reconnaissance/demos/demo_07_rag_indexed_targets.py
 """
 
 from __future__ import annotations

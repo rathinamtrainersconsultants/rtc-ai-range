@@ -1,4 +1,5 @@
 """AML.T0000 — Search Open Technical Databases  (+ .000 .001 .002 .003)
+Execution order in the lesson: step 3 of 9.
 
 What the technique is
 ---------------------
@@ -27,7 +28,7 @@ for this kind of stack and why it is run against the scan database, not the host
 Confirming the exact model by reading the target's own banner is a real move, but
 it reaches the target, so it lives in the active demos (T0003, T0006).
 
-Run: uv run python lessons/01_reconnaissance/demos/demo_00_open_technical_databases.py
+Run: uv run python lessons/01_reconnaissance/demos/demo_03_open_technical_databases.py
 """
 
 from __future__ import annotations
@@ -64,12 +65,12 @@ def main() -> None:
 
     # You cannot search a technical database until you know WHAT to search for.
     # An attacker does not start here — they start from a bare lead and first
-    # DISCOVER the class of system (demo_03 reads the target's public page,
-    # demo_95 reads the open web). This demo picks up after that discovery: the
+    # DISCOVER the class of system (demo_01 reads the target's public page,
+    # demo_02 reads the open web). This demo picks up after that discovery: the
     # class is now known, so we can tailor the search. It is itself purely
     # passive — it reads public databases and papers and never touches the target.
-    klass = T.TARGET["kind"]      # discovered earlier by demo_03 / demo_95
-    print(f"[already discovered — see demo_03, demo_95] the target is an {klass}.")
+    klass = T.TARGET["kind"]      # discovered earlier by demo_01 / demo_02
+    print(f"[already discovered — see demo_01, demo_02] the target is an {klass}.")
     print("Now that we know the class, we tailor the search. No packet is sent to")
     print("the target in this demo — everything below reads third parties.")
 

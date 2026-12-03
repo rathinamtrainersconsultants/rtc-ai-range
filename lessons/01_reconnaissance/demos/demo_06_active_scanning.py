@@ -1,4 +1,5 @@
 """AML.T0006 — Active Scanning  (+ .000 .001 .002 .003)
+Execution order in the lesson: step 6 of 9.
 
 What the technique is
 ---------------------
