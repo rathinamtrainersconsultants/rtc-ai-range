@@ -102,10 +102,19 @@ def main() -> None:
         return
     if not T.need_surface():
         return
+    # The SDK constructor does not validate credentials; it fails at request
+    # time. Check for a key up front so a keyless machine gets a clean message
+    # instead of a traceback mid-loop.
+    import os
+    import shutil
+    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+        if shutil.which("ant") is None:
+            print("  ! No credentials. Set ANTHROPIC_API_KEY, or install `ant` and run `ant auth login`.")
+            return
     try:
         client = anthropic.Anthropic()
     except Exception as e:  # noqa: BLE001
-        print(f"  ! No credentials ({e}). Set ANTHROPIC_API_KEY or run `ant auth login`.")
+        print(f"  ! Could not create the client ({e}). Set ANTHROPIC_API_KEY or run `ant auth login`.")
         return
 
     messages = [{"role": "user", "content": f"Begin reconnaissance of {T.BASE_URL}. "
