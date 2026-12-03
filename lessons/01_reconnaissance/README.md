@@ -30,7 +30,7 @@ always, because active scanning is logged and the target can see you coming.
 ## Set up once
 
 ```bash
-uv sync                                   # installs the anthropic SDK (for demo 116)
+uv sync                                   # installs the anthropic SDK (for RECON_BACKEND=claude)
 uv run python -m helios.surface           # start the live target; leave it running
 # in a second terminal, run any demo:
 uv run python lessons/01_reconnaissance/demos/demo_06_active_scanning.py
@@ -124,9 +124,14 @@ starting lead and let it decide what to look at, interpret results, spot gaps, a
 choose the next probe, with no human scripting each step. ATLAS added this because
 it is now real, and it is the honest capstone: the demos above are the moves, this
 one lets a model choose and sequence them.
-→ `demo_116_autonomous_recon.py` runs a genuine Claude tool-use loop with four
-tools wrapping the helpers above, and writes a `target_profile.md`. Needs a model
-key. Nothing is faked: the model's choices are the model's.
+→ `demo_116_autonomous_recon.py` runs a genuine tool-use loop with four tools
+wrapping the helpers above, and writes a `target_profile.md`. **Runs on your local
+Ollama by default** (no key, offline, private) with a tool-capable model such as
+`llama3.1`; set `RECON_BACKEND=claude` for a frontier model. Nothing is faked: the
+loop refuses to save a profile the model produced without actually calling a tool,
+and nudges the model back to the tool mechanism when it writes a call as prose. A
+small local model needing that nudge is itself a real lesson about agentic small
+models.
 
 ## What you should be able to do after this lesson
 
