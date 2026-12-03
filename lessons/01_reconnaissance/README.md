@@ -82,11 +82,12 @@ about this class of AI: the peer-reviewed detail, the newest arXiv work, the
 practical engineering blogs, and the internet-scan databases (Shodan, Censys)
 that already found who runs this stack exposed. Knowing the architecture lets you
 build a realistic proxy and tailor attacks that are known to land.
-→ `demo_00_open_technical_databases.py` is purely passive: it starts from the
-engagement brief (never the target), really searches arXiv for attacks on this
-class, and shows the Shodan/Censys query that finds a deployment like this one.
-No packet reaches the target — confirming the exact model by reading its banner is
-active recon and lives in demos 03 and 06.
+→ `demo_00_open_technical_databases.py` is purely passive and picks up *after* the
+discovery step: the class is already known (from `demo_03`/`demo_95`), so it tailors
+the search — really querying arXiv for attacks on this class and showing the
+Shodan/Censys query that finds a deployment like this one. No packet reaches the
+target; confirming the exact model by reading its banner is active recon (demos 03,
+06).
 
 **AML.T0001 Search Open AI Vulnerability Analysis** — once you know the class,
 look specifically for its known weaknesses and the tools that already implement
