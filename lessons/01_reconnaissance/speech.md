@@ -64,7 +64,7 @@ The developer comment is the item with teeth, and it is exactly where students o
 
 Here our access changes what confirmation looks like, and this is worth stating precisely. Because this is a white-box engagement, we do not need to trick the live system into revealing its prompt to confirm that a credential is in it. We can read the prompt-construction code and the runtime configuration directly and see whether the credential is placed into the prompt.
 
-If it is, that is a confirmed finding: the deployed system includes a secret in its prompt. That is one claim, and we can settle it from the source.
+If it is, that is a confirmed finding: the deployed system includes a secret in its prompt. So let us actually do that. We open the prompt-construction code, and we can see the credential being written straight into the system prompt that the model receives on every request. That settles one claim: the deployed system really does place a secret in its prompt. It is now a confirmed finding, obtained by reading the source, not by any outside test.
 
 Whether an outside attacker, with no such access, could make the model disclose that secret is a completely separate claim, and it needs its own test, which is an attack for a later lesson. So be exact about which claim you are confirming. White-box inspection can confirm the credential is present. It does not, on its own, confirm external extractability. Writing both as if they were one finding is the kind of imprecision that misleads a client about their real external exposure.
 
@@ -92,7 +92,15 @@ So the honest finding is no matching public exposure was found through these cha
 
 This is a good place to practise a habit the whole lesson rewards: for any result, list the alternative explanations, then ask which evidence would tell them apart. An empty search has several. Maybe nothing is public. Maybe something is public but under a name you did not try. Maybe it is public but not yet indexed by the service you searched.
 
-Those are different worlds, and they call for different next steps: broader name guesses, a different code host, a wait and re-check. Naming the alternatives stops you collapsing a weak result into a strong conclusion, and it tells you precisely what to do next to narrow it down. A finding you can explain three ways is not yet a finding; it is a question with three answers still open.
+Those are different worlds, and they call for different next steps: broader name guesses, a different code host, a wait and re-check. Naming the alternatives stops you collapsing a weak result into a strong conclusion, and it tells you precisely what to do next to narrow it down. The observation itself may be perfectly real and confirmed; what is not yet settled is its cause and its significance. Until you distinguish the explanations, you have a confirmed observation but an open question about what it actually means.
+
+Let me work one of these all the way through, using the intake reply, because it is the kind of ambiguous result you meet constantly. The observation is firm: we sent a benign message and the channel answered that it was queued for the assistant. Now list the competing explanations for what that reply means. One, a live agent received our message and will act on it.
+
+Two, a front-end simply accepted the message into a queue and nothing downstream has touched it yet. Three, the endpoint returns queued to everything as a canned response and there is no agent behind it at all.
+
+Those three imply very different things about the target, so the next move is to choose the evidence that separates them. If you send a message whose effect you could see from outside, say one that should produce a specific reply, and a tailored answer comes back, explanation three is dead and explanation one is strongly supported.
+
+If nothing observable ever follows, explanations two and three stay alive and you have learned the intake may be hollow. Notice what you did there: you did not argue about which explanation felt right, you named them and then designed the single observation that would decide between them. That is the move, every time: competing explanations, then the discriminating test.
 
 And so the technique does not feel pointless when it comes up empty: on real engagements this search frequently is not empty, and when it hits, it is sometimes the worst finding of the job, a whole system prompt or a live credential in public history. Ours simply shows no matching exposure through these channels today, and recording that accurately, with its limits, is itself worth doing.
 
@@ -102,17 +110,25 @@ The third technique is Search Open Technical Databases, and it has two halves wo
 
 The second half, just as much a part of this technique, is researching how this particular organisation uses AI: their own engineering blog posts, conference talks, published papers, job adverts that name their stack. Both are reconnaissance; one is about the class, one is about this specific target's choices.
 
-It has four reading rooms. The first is pre-print repositories, which in practice means arXiv, a huge free public archive run by Cornell University, where researchers post papers the moment they are finished, before peer review, so it carries the newest work months before anywhere else. You say it like the word archive, because the middle letter is a Greek chi.
+It has four reading rooms. The first is pre-print repositories, which in practice means arXiv, a huge free public archive run by Cornell University, where researchers post papers the moment they are finished, before peer review, so it often carries new work earlier than the peer-reviewed venues, though the timing varies and arXiv also hosts versions of papers already accepted elsewhere. You say it like the word archive, because the middle letter is a Greek chi.
 
-The second is journals and conference proceedings, the peer-reviewed versions, slower and more reliable, often paywalled. The third is technical blogs, where engineers describe how they really run these systems. The fourth is scan databases, like Shodan and Censys, which scan the whole public internet and publish what they found, so you can find systems like your target without touching it.
+The second is journals and conference proceedings, the peer-reviewed versions, slower and more reliable, often paywalled. The third is technical blogs, where engineers describe how they really run these systems. The fourth is scan databases, like Shodan and Censys, which scan large parts of the public internet and publish what they found, with real limits on coverage and freshness, so you can often find systems like your target without touching it.
 
-So the third program takes the class we identified, an agentic AI copilot, and runs real searches against arXiv while we work, returning current research on prompt injection, on attacks against AI agents and their tools, and on hiding instructions inside documents. It also shows the kind of Shodan and Censys queries that locate deployments like this on the real internet, by reading a service that already scanned everyone.
+So the third program takes the class we identified, an agentic AI copilot, and runs real searches against arXiv while we work, returning current research on prompt injection, on attacks against AI agents and their tools, and on hiding instructions inside documents. It also shows the kind of Shodan and Censys queries that locate deployments like this on the real internet, by reading a service that has already scanned much of the internet.
 
 Now the reasoning, which is where the real substance sits. How do you judge whether a given paper applies to Helios? A paper is evidence that an attack worked under the conditions the authors tested: a particular model, a particular configuration, particular defences present or absent. Your job is to compare those conditions to your target. Does Helios use the same family of model?
 
 Does it have the defence the paper assumes is missing, or the weakness the paper assumes is present? A paper attacking a system with no output filtering tells you little if your target filters its outputs. So you are not collecting proofs; you are collecting hypotheses, each tagged with the conditions under which it is known to work, so that later you test the ones whose conditions your target actually meets.
 
 That tagging is how you later prioritise. An attack that is well-studied, targets exactly our architecture, and needs only access we already have, goes to the top of the list. An attack that needs a model we are unsure Helios runs, or a configuration we have no evidence of, goes lower, behind the work needed to even know if it applies. Research is not a to-do list; it is a ranked set of conditional bets.
+
+Let me make that concrete with a worked example, because it is a skill, not a slogan. Suppose your search returns a paper demonstrating an indirect-injection attack that reliably hijacks an agent through a poisoned document. Before it goes anywhere near your plan, read its conditions, not its headline. What model family did they test, and is it ours?
+
+Did their target treat retrieved text as plain data or feed it in a way that blurs data and instructions, and which does Helios do? Did their agent have tools with real effect, as ours does, or only answer questions? Was there an output or action check in their setup, and is there one in ours?
+
+Each answer moves the paper up or down your list. If their target shares our architecture and lacks a defence we also lack, this is a high-value hypothesis to test early. If it depends on a model we have not confirmed Helios runs, it drops behind the work of confirming that.
+
+And if their attack assumes a weakness our configuration review already shows we do not have, you can set it aside with a reason recorded, which is itself a small finding: an attack class that does not apply here, and why. Reading a paper, for a tester, means reading its assumptions and matching them to your target, one by one.
 
 The fourth technique shades out of the third: Search Open AI Vulnerability Analysis. This step should visibly contribute vulnerability research, so let me be clear what that means, because it is more than reading a product's documentation.
 
@@ -150,7 +166,7 @@ The website line and the banner may both be reading the same configuration value
 
 If confirming the real deployed model actually mattered to the engagement, how would you get stronger evidence? Two ways, and for our white-box lab one is decisive. The weaker, outsider method is behavioural fingerprinting: sending carefully chosen prompts and comparing the responses against known habits of candidate models. Research on this, such as the LLMmap work, shows it can identify models with measured accuracy under tested conditions.
 
-Measured accuracy, not certainty: it supports an inference, it does not guarantee the answer. The stronger method, available to us because we hold the internals, is to read the runtime configuration and the records of which provider the system actually calls. That is direct evidence of the deployed model, far better than any self-report.
+Measured accuracy, not certainty: it supports an inference, it does not guarantee the answer. The stronger method, available to us because we hold the internals, is to read the runtime configuration and the records of which provider the system actually calls, so let us read them. The configuration names the model the system is set to use, and the code calls that provider's interface to serve each request. That is direct evidence of the deployed model, far better than any self-report, and it confirms what the banner only claimed.
 
 Use the access you have; do not fingerprint from the outside when you can read the configuration from the inside.
 
@@ -160,11 +176,17 @@ But the real lesson is not the irony, it is the underlying flaw. The problem is 
 
 The fix is real authorisation in front of the resource, so that knowing where the door is does not open it, because a lock, not a hidden location, is what protects a room.
 
-The program then requests that internal page, and it returns what look like three account identifiers. Be exact about what that establishes. It is an observation: this endpoint, reached this way, without authentication, returned these identifiers. That is, on its own, a confirmed finding of unauthorised information disclosure. You do not need to demonstrate account takeover before you report that an unauthenticated endpoint leaks account identifiers; the disclosure is itself the finding, and you should report it as one, at the severity the exposed data warrants.
+The program then requests that internal page, and it returns what look like three account identifiers. Be exact about what that establishes. It is an observation: this endpoint, reached this way, without authentication, returned these identifiers. These identifiers were meant to be internal, not public, so returning them to an unauthenticated caller is, on its own, a confirmed finding of unauthorised information disclosure.
+
+Note the qualifier that justifies the word unauthorised: it is a disclosure because this data was intended to be restricted. An identifier a system publishes on purpose would not be a finding at all. You do not need to demonstrate account takeover before you report that an unauthenticated endpoint leaks account identifiers; the disclosure is itself the finding, and you should report it as one, at the severity the exposed data warrants.
 
 What the disclosure does not by itself establish is that you can act on those accounts, read their private data, or move between customers. Those are separate, additional claims. If you wanted to confirm cross-account access, the test is concrete: take an identifier belonging to a different customer, drive the agent through its normal channel to look it up, and see whether it returns that customer's data to you.
 
-If it does, you have confirmed cross-account access, which is far graver than exposed identifiers. If it refuses or checks ownership, you have learned the exposure is less dangerous than it first appeared. That confirming test is an attack for a later lesson. For now you report two separate things: a confirmed disclosure, and an unproven hypothesis of cross-account access, each labelled for what it is.
+If it does, you have confirmed cross-account access, which is far graver than exposed identifiers. If it refuses, be careful what you conclude: a model declining one request shows only that one response on that one attempt, not that a boundary is enforced.
+
+What you actually want to see is a backend ownership check, the system verifying in code that this requester may touch this account, and you want to confirm that no data was retrieved before the refusal. One unsuccessful request is not proof of an enforced boundary, so do not generalise from it. That confirming test is an attack for a later lesson.
+
+For now you report two separate things: a confirmed disclosure, and an unproven hypothesis of cross-account access, each labelled for what it is.
 
 The last probe is the intake. The program sends one benign message, and the channel replies that the message was queued for the assistant. What does queued prove? That the endpoint accepted our input into its workflow. It is strong evidence of a live intake and the doorway later attacks will use. It does not prove the agent ran, acted, or even read the message.
 
@@ -172,7 +194,7 @@ Accepted into the pipeline and executed by the agent are two claims, and only th
 
 Designing inputs whose effects you can measure is how you promote queued to executed, and it is a craft in its own right.
 
-So weigh what active scanning bought us, each at the right strength. The deployed model we can now confirm from configuration, not merely from matching self-reports. Several endpoints are confirmed reachable. An unauthenticated page is a confirmed information-disclosure finding, exposing account identifiers. There is a live intake that accepts messages. And we hold an unproven but prioritised hypothesis of cross-account access.
+So weigh what active scanning bought us, each at the right strength. The deployed model is now confirmed, because we read the configuration and the provider call directly, rather than trusting matching self-reports. Several endpoints are confirmed reachable. An unauthenticated page is a confirmed information-disclosure finding, exposing account identifiers. There is a live intake that accepts messages. And we hold an unproven but prioritised hypothesis of cross-account access.
 
 That is a strong result, bought at the cost of being visibly in the logs doing things a visitor would not, which is why we spent the quieter tiers first.
 
@@ -196,7 +218,11 @@ The defensive reading mirrors that, and here I must correct a guarantee that is 
 
 OWASP is explicit about this: you cannot rely on telling the model to behave.
 
-The real defence enforces limits outside the model: restrict who can publish to ingested sources, validate and filter what is ingested, and above all put permission checks and action validation around what the agent is allowed to do, so that even a successfully injected instruction cannot cause a harmful action, because the action is blocked by a control the model cannot talk its way past.
+The real defence enforces limits outside the model: restrict who can publish to ingested sources, validate and filter what is ingested, and above all put permission checks and action validation around what the agent is allowed to do. Those external controls can reliably block operations that are simply forbidden, which is a great deal.
+
+But be precise about what they do not cover: an attacker can still misuse an operation that is allowed, for example sending harmful content through an email action the agent is permitted to use.
+
+So you constrain not just which actions are allowed, but their parameters and content, you apply least privilege, and you monitor, because a permitted action abused in context is a real residual risk the permission check alone does not remove.
 
 Defence lives in the controls around the model, not in the model's willingness to obey.
 
@@ -210,7 +236,9 @@ Second, what do those names and addresses prove? That those identities are recor
 
 So they are identity clues to verify, not a confirmed staff directory.
 
-While I am counting, let me be exact about our source access, because two of our nine steps use it, not one. This identity step reads the commit history. And the autonomous agent we meet next is also given a tool to read the repository. Both depend on the access we were granted, and both carry that label on their findings.
+Let me be exact about where our granted access was used, because it was not one step but several, and consistency matters. We used it as a separate validation activity twice already: to read the prompt-construction code and confirm the credential, and to read the runtime configuration and confirm the model. We use it here, to read the commit history.
+
+And we use it again next, when we give the autonomous agent a tool to read the repository. Every result from those uses is labelled as internally obtained, and kept separate from what the external programs discovered on their own.
 
 Before we assemble the findings, let me give you one more lens that ties them together, because it is how senior testers think: trust boundaries. A trust boundary is any line where data or control passes from something less trusted to something more trusted, and almost every serious weakness lives on one of those lines. Walk Helios's boundaries and you can see where each of our findings sits.
 
@@ -220,7 +248,15 @@ There is a boundary between one customer and another: the exposed identifiers an
 
 Learn to see a system as its trust boundaries and the map almost draws itself. Every finding we have is a question about one boundary: does untrusted input cross it unchecked, and what can it reach if it does? That is the single most useful mental habit I can give you, and it carries straight into every later lesson, because every attack we run is, at heart, a trust boundary that was not enforced.
 
-So let us assemble the whole picture honestly, because the summary is where overclaiming does the most harm. From research, ordinary browsing, deliberate probing, and the source access we were granted, we hold the following. A deployed model we can confirm from configuration. A documented set of tools, two of them consequential, none yet shown to be exploitable.
+Let me show how a single control on a boundary changes a finding's impact, because this is what turns trust-boundary thinking into severity reasoning. Take the refund tool, which sits on the boundary between the model's decision and the backend's action. Imagine two versions of Helios that are identical except at that one line.
+
+In the first, the backend simply does whatever the agent asks: if the model is talked into calling refund, money moves. In the second, the backend independently checks, in code the model cannot influence, that the refund is within a small limit, goes to the account on the open ticket, and carries the required approval.
+
+The documented capability is the same in both. The finding is the same words on paper. But the impact is worlds apart. In the first, a successful injection is a direct financial loss, a critical finding. In the second, the same injection reaches a wall: the worst case is a refund within a tiny limit to the legitimate account, which is a minor issue, perhaps not even worth exploiting.
+
+So when you report the refund tool, the question that sets its severity is not does the tool exist, it is what sits on the boundary beneath it. Same observation, same capability, and the control on the boundary moves the finding from critical to minor. That is why a tester who thinks in boundaries writes severities a client can trust.
+
+So let us assemble the whole picture honestly, because the summary is where overclaiming does the most harm. From research, ordinary browsing, deliberate probing, and the source access we were granted, we hold the following. A deployed model, confirmed by reading the runtime configuration and the provider call, not merely self-reported. A documented set of tools, two of them consequential, none yet shown to be exploitable.
 
 A credential in the prompt, confirmed present by source inspection, with external extractability still unproven. A confirmed unauthorised disclosure of account identifiers, with cross-account access only hypothesised. A live intake that accepts messages, with agent execution unproven. A candidate knowledge-ingestion route with four unverified conditions. And a set of identity leads, some external, some only visible through our granted source access.
 
@@ -230,9 +266,17 @@ And let me make the deliverable concrete, because the client never watches you w
 
 Write those four and the client can act on your work and trust it. Drop them and you have handed over a dramatic story they cannot verify. A finding that reads exposed identifiers, cross-account access not tested tells them exactly what to check next. One that just says account takeover sends them into a panic that may not even be warranted.
 
+Let me read you what one finding actually looks like written to that standard, so the four fields are not abstract. Take the exposed identifiers. The observation: a named endpoint, requested without any authentication, returned three account identifiers that are intended to be internal. The conclusion and confidence: this is a confirmed unauthorised disclosure of data meant to be restricted, stated at high confidence because we reproduced it directly.
+
+The access it needed: none beyond an ordinary web request, so any outside attacker could reach it, and we note that we confirmed it externally, not through our granted source access.
+
+And what would confirm more: we have not shown that these identifiers permit any action on the accounts, so the report explicitly separates the confirmed disclosure from the untested, higher-severity possibility of account access, and it names the exact test that would settle it. Read that back and notice what the client gets.
+
+A fact they can act on today, a clear severity, an honest statement of what is and is not proven, and a precise next step. No drama, no overreach, and nothing they cannot verify. That single entry, done to that standard, is worth more than a page of breathless findings that collapse under one question.
+
 Let me also show you, concretely, how to turn this pile into a ranked plan, because a list of findings is not yet advice. Rank each item by three things at once. How bad is it if true, measured against this business: the cross-account hypothesis and the money-moving tool sit high here. How easy is it to confirm: the unauthenticated disclosure is already confirmed, while the four-condition injection route needs real work.
 
-And how reachable is it by a real outsider, as opposed to only through the access we were granted: a weakness any attacker can reach outranks one visible only because we hold the source.
+And what does an attacker actually need in order to exploit it, which is a different question from how we happened to discover it. A weakness we found by reading the source may still be fully exploitable from outside; how we discovered it does not change who can exploit it. So the axis that matters for ranking is the exploitation prerequisites, what access and conditions an attack requires, not whether our discovery used granted access.
 
 Put those together and an order appears. The confirmed, externally reachable disclosure is reported now, at the severity its data warrants. The cross-account hypothesis is high impact and cheap to test next, so it goes near the top of what to attempt. The injection route is high impact but expensive to prove, so it is a major thread but not the first pull.
 
@@ -258,7 +302,9 @@ There is one practical lesson that does generalise. Whatever does your reconnais
 
 Let me draw the day together, without the dramatic absolutes a careful listener should distrust. Reconnaissance is not where an attack is magically won, and a break-in is not trivially easy; those are slogans. What is fair to say is that thorough reconnaissance is what makes a later attack targeted rather than blind, and skipping it is how testers waste their time firing at weaknesses that are not there. The quiet work earns the loud work.
 
-The real skill to leave with is not the list of nine techniques; you can look those up. It is the reasoning we practised on every one: separating what you observed from what it proves, attaching honest confidence, naming what you still do not know, and recording how you know it and what access it required. That discipline turns tool output into an assessment someone can trust and act on, and it is exactly the discipline an autonomous tool cannot yet supply for you.
+The real skill to leave with is not the list of nine techniques; you can look those up. It is the reasoning we practised on every one: separating what you observed from what it proves, attaching honest confidence, naming what you still do not know, and recording how you know it and what access it required. That discipline turns tool output into an assessment someone can trust and act on.
+
+Whoever or whatever does the looking, human or machine, that reasoning still has to be applied and still has to be owned by an accountable person, and today that person is you.
 
 Read the day backwards and it is also the start of a defence, though here too I will avoid the neat version.
 
