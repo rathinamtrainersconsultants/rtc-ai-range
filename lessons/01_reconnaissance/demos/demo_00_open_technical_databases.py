@@ -18,12 +18,14 @@ The four sub-techniques are four reading rooms:
 
 This demo
 ---------
-Our target names its model in its own banner (that is the Discovery lesson's
-gift to recon). Here we take that model family and really search arXiv's public
-API for recent work on attacking it — agentic LLMs, prompt injection, tool
-abuse — exactly as an attacker scoping the engagement would. Then we show what a
-Shodan/Censys query for this stack would look like and why it is done against the
-database and not the host.
+This technique is purely passive: it reads public databases and papers and never
+touches the target. We start only from the engagement brief (the target is an
+agentic AI support copilot) and really search arXiv's public API for recent work
+on attacking that class — prompt injection, tool abuse, agent security — exactly
+as an attacker scoping the engagement would. Then we show the Shodan/Censys query
+for this kind of stack and why it is run against the scan database, not the host.
+Confirming the exact model by reading the target's own banner is a real move, but
+it reaches the target, so it lives in the active demos (T0003, T0006).
 
 Run: uv run python lessons/01_reconnaissance/demos/demo_00_open_technical_databases.py
 """
@@ -60,17 +62,15 @@ def search_arxiv(query: str, limit: int = 6) -> list[tuple[str, str]]:
 def main() -> None:
     T.banner("AML.T0000", "Search Open Technical Databases")
 
-    # Step 1: what do we even know to search for? An attacker rarely starts blank;
-    # the product's own public face usually names the stack. We read it live.
-    model = "unknown"
-    if T.surface_up():
-        _, headers, _ = T.http_get("/")
-        model = headers.get("X-Helios-Model") or model
-        print(f"[.002 technical blogs / product docs] the target's own surface "
-              f"advertises its model: {model}")
-    else:
-        print("[.002] surface down; assume from the engagement brief the target is")
-        print("       an agentic LLM support copilot. (Start the surface for the live read.)")
+    # This technique is PASSIVE: it reads public databases and papers and never
+    # touches the target. So we do not ping the target here — the one thing we
+    # start from is the engagement brief, which tells us what class of system it
+    # is. Confirming the model by reading the target's own banner is a real move,
+    # but it is Search Victim-Owned Websites (T0003) / Active Scanning (T0006),
+    # and it belongs in those demos, not in this passive one.
+    klass = T.TARGET["kind"]      # "agentic AI support copilot"
+    print(f"[from the engagement brief] the target is an {klass}. No packet is")
+    print("sent to the target in this demo — everything below reads third parties.")
 
     # Step 2: .001 Pre-Print Repositories — the real arXiv search.
     print("\n[.001 pre-print repositories] querying arXiv for attack research on this class:")

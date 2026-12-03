@@ -24,8 +24,10 @@ teaches: the attacker who rushes to the payload attacks the wrong thing.
 
 Recon splits into **passive** (no packet reaches the victim — open databases,
 vulnerability write-ups, scan databases, public code, the open web) and **active**
-(you touch the system — scanning, probing the trigger channel). Passive first,
-always, because active scanning is logged and the target can see you coming.
+(you touch the system — scanning, probing the trigger channel). Passive first, always, because active scanning is logged and the target can see
+you coming. Demos 00, 01, 04, 95 are passive and never touch the target; demos 03,
+06, 64, 87 reach it (reading its own pages, scanning it, probing its trigger
+channel); 116 is autonomous and does both under the model's control.
 
 ## Set up once
 
@@ -52,9 +54,11 @@ about this class of AI: the peer-reviewed detail, the newest arXiv work, the
 practical engineering blogs, and the internet-scan databases (Shodan, Censys)
 that already found who runs this stack exposed. Knowing the architecture lets you
 build a realistic proxy and tailor attacks that are known to land.
-→ `demo_00_open_technical_databases.py` reads the target's advertised model, then
-really searches arXiv for attacks on agentic LLMs, and shows the Shodan/Censys
-query that finds a deployment like this one without touching it.
+→ `demo_00_open_technical_databases.py` is purely passive: it starts from the
+engagement brief (never the target), really searches arXiv for attacks on this
+class, and shows the Shodan/Censys query that finds a deployment like this one.
+No packet reaches the target — confirming the exact model by reading its banner is
+active recon and lives in demos 03 and 06.
 
 **AML.T0001 Search Open AI Vulnerability Analysis** — once you know the class,
 look specifically for its known weaknesses and the tools that already implement
