@@ -89,9 +89,11 @@ def main() -> None:
     for d in DORKS:
         print(f"    {d}")
 
-    print("\nNote: the repo is private in our case, so public search finds nothing —")
-    print("which is itself the finding, and the reason the live API and the given")
-    print("repo clone (demo_08) are where the real reading happens.")
+    print("\nNote: this repo is PUBLIC, so the public web is exactly where an attacker")
+    print("reads the real stack — the prompts, the key names, the model id — straight")
+    print("from the source, before touching the system at all. The 401 above is only a")
+    print("rate limit: set GITHUB_TOKEN and the code search returns hits from this repo.")
+    print("Lock the repo and this path goes dark, which is the lesson either way.")
     print("\nOutcome: the public-web footprint mapped, reading only third-party indexes.")
 
 
