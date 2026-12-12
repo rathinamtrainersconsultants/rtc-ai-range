@@ -89,11 +89,13 @@ def main() -> None:
     for d in DORKS:
         print(f"    {d}")
 
-    print("\nNote: this repo is PUBLIC, so the public web is exactly where an attacker")
-    print("reads the real stack — the prompts, the key names, the model id — straight")
-    print("from the source, before touching the system at all. The 401 above is only a")
-    print("rate limit: set GITHUB_TOKEN and the code search returns hits from this repo.")
-    print("Lock the repo and this path goes dark, which is the lesson either way.")
+    print("\nNote: this repo is PUBLIC — anyone can open it and read the real stack,")
+    print("the prompts, the key names, the model id, straight from the source. Two")
+    print("separate things decide the search result above. A 401 means no token (auth");
+    print("rate limit). 'no public hits' with a token means GitHub's CODE INDEX has")
+    print("not crawled this repo yet — absence from search is not absence from the web.")
+    print("An attacker just opens the repo and reads it, which is demo_08. Lock the repo")
+    print("and even that path goes dark; that is the lesson either way.")
     print("\nOutcome: the public-web footprint mapped, reading only third-party indexes.")
 
 
